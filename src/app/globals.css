@@ -1,0 +1,52 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Figtree Variable', 'Mukta', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Baloo 2', system-ui, sans-serif;
+  --color-ink: #21132f;
+  --color-soft: #6a5f78;
+  --color-line: #ddd7e5;
+  --color-table: #ebe7f0;
+  --color-rani: #c9185b;
+  --color-rani-deep: #a30f47;
+  --color-rani-tint: #fdeaf1;
+  --color-haldi: #ffc02e;
+}
+
+html, body { height: 100%; }
+/* The bar at the top stays put, so anything the browser scrolls to must stop below it. */
+html:has(header[data-bar]) { scroll-padding-top: 5rem; }
+@media (min-width: 1024px) { html:has(header[data-bar]) { scroll-padding-top: 8.5rem; } }
+body { background: #fff; color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; }
+button:not(:disabled), select, [role='button'] { cursor: pointer; }
+:focus-visible { outline: 3px solid color-mix(in srgb, var(--color-rani) 55%, transparent); outline-offset: 2px; }
+
+@layer components {
+  .btn-main, .btn-line, .btn-quiet { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 min-h-11 text-[15px] font-semibold whitespace-nowrap transition-colors disabled:opacity-45 disabled:cursor-not-allowed; }
+  .btn-main { @apply bg-rani text-white hover:bg-rani-deep; }
+  .btn-line { @apply border border-line bg-white hover:border-ink; }
+  .btn-quiet { @apply px-3 hover:bg-table; }
+  .icon-btn { @apply inline-flex items-center justify-center size-11 md:size-9 shrink-0 rounded-lg hover:bg-table disabled:opacity-35 disabled:cursor-not-allowed; }
+  /* A row that swipes sideways when it does not fit. Nothing in it may stick out below, or it scrolls up and down too. */
+  .strip { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  .strip::-webkit-scrollbar { display: none; }
+  /* 16px on phones: smaller text makes iOS zoom the page when a field is focused. */
+  .field { @apply w-full rounded-lg border border-line bg-white px-3 py-2 text-base md:text-[15px] focus:border-ink focus:outline-none; }
+}
+/* Home page: two copies of each column slide by exactly one copy, so the loop has no seam. */
+@keyframes wall { to { transform: translateY(calc(-50% - var(--gap) / 2)); } }
+.wall { --gap: 0.75rem; animation: wall 60s linear infinite; }
+@media (min-width: 640px) { .wall { --gap: 1.25rem; } }
+.wall-down { animation-direction: reverse; animation-duration: 75s; }
+/* The envelope guests open: the flap swings up, then the card slides out past it. */
+.envelope { perspective: 1600px; }
+.envelope .flap { transform-origin: top; transform-style: preserve-3d; transition: transform 0.65s cubic-bezier(0.5, 0, 0.3, 1), z-index 0s 0.4s; z-index: 4; }
+.envelope .flap > * { position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, 54% 94%, 50% 97%, 46% 94%); backface-visibility: hidden; }
+.envelope .flap > .lining { transform: rotateX(180deg); clip-path: polygon(0 100%, 100% 100%, 54% 6%, 50% 3%, 46% 6%); }
+.envelope .inside { transition: transform 0.9s 0.6s cubic-bezier(0.3, 0.7, 0.2, 1); }
+.envelope[data-open='true'] .flap { transform: rotateX(180deg); z-index: 1; }
+.envelope[data-open='true'] .inside { transform: translateY(-58%); }
+@keyframes settle { from { opacity: 0; transform: translateY(26px); } }
+.settle { animation: settle 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
